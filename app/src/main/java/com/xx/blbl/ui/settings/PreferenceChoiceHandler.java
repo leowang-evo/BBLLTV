@@ -5,7 +5,6 @@ import android.content.DialogInterface;
 import com.xx.blbl.AppController;
 import com.xx.blbl.R;
 import com.xx.blbl.model.dm.DmScreenArea;
-import com.xx.blbl.model.video.quality.VideoQuality;
 import com.xx.blbl.ui.MainActivity;
 
 public final /* synthetic */ class PreferenceChoiceHandler
@@ -29,7 +28,6 @@ public final /* synthetic */ class PreferenceChoiceHandler
     @Override
     public final void onClick(DialogInterface dialogInterface, int i4) {
         int i7;
-        int code;
         MainActivity mainActivityH;
         switch (this.f9533a) {
             case 0:
@@ -235,35 +233,7 @@ public final /* synthetic */ class PreferenceChoiceHandler
             case 14:
                 SettingsFragment kVar15 = this.f9534b;
                 String[] strArr15 = this.f9535c;
-                switch (i4) {
-                    case 0:
-                        code = VideoQuality.Q720P.getCode();
-                        break;
-                    case 1:
-                        code = VideoQuality.Q1080P.getCode();
-                        break;
-                    case 2:
-                        code = VideoQuality.Q1080PLUS.getCode();
-                        break;
-                    case 3:
-                        code = VideoQuality.Q1080P60.getCode();
-                        break;
-                    case 4:
-                        code = VideoQuality.Q4K.getCode();
-                        break;
-                    case 5:
-                        code = VideoQuality.HDR.getCode();
-                        break;
-                    case 6:
-                        code = VideoQuality.Dolby.getCode();
-                        break;
-                    case 7:
-                        code = VideoQuality.Q8K.getCode();
-                        break;
-                    default:
-                        code = VideoQuality.Q1080P.getCode();
-                        break;
-                }
+                int code = PlaybackPreferenceHandler.DEFAULT_VIDEO_QUALITIES.get(i4).getCode();
                 if (code > 64
                         && !kVar15.f9541G0.premiumMember
                         && kVar15.hostActivity() != null

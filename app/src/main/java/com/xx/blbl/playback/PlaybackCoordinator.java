@@ -148,11 +148,17 @@ public final class PlaybackCoordinator {
         DashInfoModel dash = playInfoModel.getDash();
         this.videoTracks = dash != null ? dash.getVideo() : null;
         if (this.videoTracks != null) {
+            boolean selectHighest = requestedVideoQuality == VideoQuality.Highest;
+            int selectedCode = selectHighest ? 0 : playInfoModel.getQuality();
             ArrayList<DashMediaModel> selected = new ArrayList<>();
             for (DashMediaModel track : this.videoTracks) {
-                if (track != null && track.getId() == playInfoModel.getQuality()
-                        && !playableVideoUrl(track).isEmpty())
-                    selected.add(track);
+                if (track == null || playableVideoUrl(track).isEmpty()) continue;
+                int code = track.getId();
+                if (selectHighest && code > selectedCode && VideoQuality.fromCode(code) != null) {
+                    selectedCode = code;
+                    selected.clear();
+                }
+                if (code == selectedCode) selected.add(track);
             }
             if (!selected.isEmpty()) this.videoTracks = selected;
         }
@@ -349,16 +355,16 @@ public final class PlaybackCoordinator {
                 String bvid = videoModel2.getBvid();
                 Long lValueOf2 = Long.valueOf(videoModel2.getEpid());
                 Long lValueOf3 = Long.valueOf(videoModel2.getCid());
-                int code = this.requestedVideoQuality.getCode();
+                VideoQuality quality = this.requestedVideoQuality.forPlaybackRequest();
                 FnvalGenerator fnvalGenerator = FnvalGenerator.INSTANCE;
                 networkManagerF.getVideoPlayPgcInfo(
                         lValueOf,
                         bvid,
                         lValueOf2,
                         lValueOf3,
-                        code,
-                        fnvalGenerator.getFnval(this.requestedVideoQuality),
-                        fnvalGenerator.getFourk(this.requestedVideoQuality),
+                        quality.getCode(),
+                        fnvalGenerator.getFnval(quality),
+                        fnvalGenerator.getFourk(quality),
                         new PlaybackDetailsCallback(this, 1));
             }
         }
@@ -429,16 +435,16 @@ public final class PlaybackCoordinator {
                         }
                     }
                 };
-        int quality = requestedVideoQuality.getCode();
+        VideoQuality quality = requestedVideoQuality.forPlaybackRequest();
         FnvalGenerator generator = FnvalGenerator.INSTANCE;
-        int fnval = generator.getFnval(requestedVideoQuality);
-        int fourk = generator.getFourk(requestedVideoQuality);
+        int fnval = generator.getFnval(quality);
+        int fourk = generator.getFourk(quality);
         if (legacy)
-            network().getVideoPlayInfo(aid, video.getBvid(), cid, quality, fnval, fourk, callback);
+            network().getVideoPlayInfo(aid, video.getBvid(), cid, quality.getCode(), fnval, fourk, callback);
         else
             network()
                     .getVideoPlayInfoWbi(
-                            aid, video.getBvid(), cid, quality, fnval, fourk, callback);
+                            aid, video.getBvid(), cid, quality.getCode(), fnval, fourk, callback);
     }
 
     public String selectedVideoUrl() {
@@ -446,7 +452,10 @@ public final class PlaybackCoordinator {
         playingVideoQuality = null;
         if (videoTracks == null || videoTracks.isEmpty()) return "";
         String url;
-        if (requestedVideoQuality == VideoQuality.Dolby) {
+        DashMediaModel firstTrack = videoTracks.get(0);
+        boolean highestIsDolby = requestedVideoQuality == VideoQuality.Highest && firstTrack != null
+                && firstTrack.getId() == VideoQuality.Dolby.getCode();
+        if (requestedVideoQuality == VideoQuality.Dolby || highestIsDolby) {
             url = selectVideoUrl(VideoCodecEnum.HEVCDolbyVision);
             if (!url.isEmpty()) return url;
             url = selectVideoUrl(VideoCodecEnum.HVC1);

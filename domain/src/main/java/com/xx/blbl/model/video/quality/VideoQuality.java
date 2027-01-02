@@ -16,7 +16,8 @@ public enum VideoQuality {
     Q4K(120, "4K"),
     HDR(125, "HDR"),
     Dolby(126, "Dolby Vision"),
-    Q8K(127, "8K");
+    Q8K(127, "8K"),
+    Highest(-1, "最高画质");
 
     private static final /* synthetic */ EnumEntries $ENTRIES = EnumEntriesKt.enumEntries(values());
     private final int code;
@@ -40,6 +41,10 @@ public enum VideoQuality {
 
     public final int getCode() {
         return this.code;
+    }
+
+    public VideoQuality forPlaybackRequest() {
+        return this == Highest ? Q8K : this;
     }
 
     public final String getShowName() {

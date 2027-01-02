@@ -17,7 +17,16 @@ import com.xx.blbl.network.response.BaseResponse;
 import com.xx.blbl.ui.adapter.ItemClickCallback;
 import com.xx.blbl.ui.adapter.ScreenContentAdapter;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
 public final class PlaybackPreferenceHandler implements NetResultCallback, ItemClickCallback {
+    static final List<VideoQuality> DEFAULT_VIDEO_QUALITIES = Collections.unmodifiableList(
+            Arrays.asList(VideoQuality.Highest, VideoQuality.Q720P, VideoQuality.Q1080P,
+                    VideoQuality.Q1080PLUS, VideoQuality.Q1080P60, VideoQuality.Q4K,
+                    VideoQuality.HDR, VideoQuality.Dolby, VideoQuality.Q8K));
+
     public final /* synthetic */ int f9531a;
     public final /* synthetic */ SettingsFragment f9532b;
 
@@ -58,16 +67,10 @@ public final class PlaybackPreferenceHandler implements NetResultCallback, ItemC
                 final SettingsFragment kVar2 = this.f9532b;
                 switch (i4) {
                     case 0:
-                        String[] strArr = {
-                            VideoQuality.Q720P.getShowName(),
-                            VideoQuality.Q1080P.getShowName(),
-                            VideoQuality.Q1080PLUS.getShowName(),
-                            VideoQuality.Q1080P60.getShowName(),
-                            VideoQuality.Q4K.getShowName(),
-                            VideoQuality.HDR.getShowName(),
-                            VideoQuality.Dolby.getShowName(),
-                            VideoQuality.Q8K.getShowName()
-                        };
+                        String[] strArr = new String[DEFAULT_VIDEO_QUALITIES.size()];
+                        for (int index = 0; index < strArr.length; index++) {
+                            strArr[index] = DEFAULT_VIDEO_QUALITIES.get(index).getShowName();
+                        }
                         TvSettingsDialog.Builder kVar3 =
                                 new TvSettingsDialog.Builder(view.getContext(), view);
                         kVar3.setTitle(R.string.default_video_quality);

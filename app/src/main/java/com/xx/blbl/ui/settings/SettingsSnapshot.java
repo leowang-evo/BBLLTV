@@ -66,9 +66,8 @@ final class SettingsSnapshot {
                 view.getResources().getStringArray(R.array.themes),
                 prefs.getInt("theme", 1));
         set(page.f9549R0, 6, bool(prefs.getBoolean("fullscreenEnable", true)));
-        for (VideoQuality item : VideoQuality.values())
-            if (item.getCode() == prefs.getInt("defaultResolution", 80))
-                set(page.f9550S0, 0, item.getShowName());
+        VideoQuality defaultQuality = VideoQuality.fromCode(prefs.getInt("defaultResolution", 80));
+        if (defaultQuality != null) set(page.f9550S0, 0, defaultQuality.getShowName());
         for (AudioQuality item : AudioQuality.values())
             if (item.getCode() == prefs.getInt("defaultAudioTrack", 30280))
                 set(page.f9550S0, 1, item.getShowName());
