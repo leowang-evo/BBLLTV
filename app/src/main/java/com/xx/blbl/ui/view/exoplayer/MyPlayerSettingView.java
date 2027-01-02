@@ -132,7 +132,7 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
                         ViewGroup.LayoutParams.MATCH_PARENT));
         mainSettingList.add(row(R.string.setting, "", 0, 1));
         mainSettingList.add(
-                row(R.string.video_quality, "1080P", R.drawable.icon_video_play_count, 0));
+                row(R.string.video_quality, "—", R.drawable.icon_video_play_count, 0));
         mainSettingList.add(row(R.string.playSpeed, "1.0x", R.drawable.icon_setting, 0));
         mainSettingList.add(row(R.string.subtitle, "不可用", R.drawable.icon_subtitles, 0));
         mainSettingList.add(row(R.string.video_codec, "—", R.drawable.icon_setting, 0));
@@ -302,7 +302,6 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
                 currentVideoQuality,
                 VideoQuality::getShowName,
                 index -> {
-                    setCurrentVideoQuality(videoQualities.get(index));
                     if (onPlayerSettingChange != null)
                         onPlayerSettingChange.onVideoQualityChange(index);
                 });
@@ -696,16 +695,11 @@ public final class MyPlayerSettingView extends LinearLayoutCompat {
     }
 
     public final void setCurrentVideoQuality(VideoQuality videoQuality) {
-        SettingAdapter gVar;
         this.currentVideoQuality = videoQuality;
-        if (this.mainSettingList.size() <= 1 || videoQuality == null) {
-            return;
-        }
-        this.mainSettingList.get(1).setShowValue(videoQuality.getShowName());
-        if (this.menuLevel != 1 || (gVar = this.mainAdapter) == null) {
-            return;
-        }
-        gVar.updateValue(1, videoQuality.getShowName());
+        if (mainSettingList.size() <= 1) return;
+        String label = videoQuality == null ? "—" : videoQuality.getShowName();
+        mainSettingList.get(1).setShowValue(label);
+        if (menuLevel == 1) mainAdapter.updateValue(1, label);
     }
 
     public final void setDmAllowBottom(boolean z7) {

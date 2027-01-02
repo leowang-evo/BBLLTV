@@ -187,7 +187,7 @@ public final class PlaybackFragment extends Fragment
                 state.f12289d0 = state.video.getProgress();
         }
         state.context = getContext();
-        state.f12268K = this.appState.signedIn ? VideoQuality.Q1080P : VideoQuality.Q720P;
+        state.requestedVideoQuality = this.appState.signedIn ? VideoQuality.Q1080P : VideoQuality.Q720P;
     }
 
     @Override
@@ -362,6 +362,7 @@ public final class PlaybackFragment extends Fragment
         start(TextUtils.isEmpty(audioUrl) ? video : new MergingMediaSource(video, source(audioUrl)),
                 position);
         playerView.selectVideoCodec(coordinator.playingVideoCodec);
+        showPlayingVideoQuality(coordinator.playInfo);
     }
 
     private void start(MediaSource source, long position) {
@@ -405,10 +406,9 @@ public final class PlaybackFragment extends Fragment
         PlaybackCoordinator state = fragment.coordinator;
         if (index < 0 || index >= state.f12265H.size()) return;
         state.f12316z = index;
-        state.f12268K = (VideoQuality) state.f12265H.get(index);
-        state.f12297k0 = state.f12268K;
+        state.requestedVideoQuality = state.f12265H.get(index);
         if (fragment.player != null) state.f12289d0 = fragment.player.getCurrentPosition();
-        if (state.f12268K.getCode() > 64 && !fragment.appState.premiumMember)
+        if (state.requestedVideoQuality.getCode() > 64 && !fragment.appState.premiumMember)
             fragment.toast(fragment.n(R.string.change_resolution_need_vip));
         state.loadCurrentMedia();
     }
@@ -430,17 +430,6 @@ public final class PlaybackFragment extends Fragment
         pendingPlayback = false;
         this.playerView.showHideLiveSettingButton(false);
         this.playerView.showSettingButton(true);
-        ArrayList<VideoQuality> qualities = new ArrayList<>();
-        if (info.getAccept_quality() != null)
-            for (Integer value : info.getAccept_quality())
-                for (VideoQuality quality : VideoQuality.values())
-                    if (value != null && value == quality.getCode() && quality.getCode() > 32)
-                        qualities.add(quality);
-        if (qualities.size() > state.f12265H.size()) {
-            state.f12265H.clear();
-            state.f12265H.addAll(qualities);
-        }
-        if (!state.f12265H.isEmpty()) this.playerView.setQualities(state.f12265H);
         ArrayList<AudioQuality> audios = new ArrayList<>();
         DashInfoModel dash = info.getDash();
         if (dash != null && dash.getAudio() != null)
@@ -469,6 +458,8 @@ public final class PlaybackFragment extends Fragment
                     new ConcatenatingMediaSource(segments.toArray(new MediaSource[0])),
                     state.f12289d0);
             this.playerView.selectVideoCodec(null);
+            state.playingVideoQuality = VideoQuality.fromCode(info.getQuality());
+            showPlayingVideoQuality(info);
             this.playerView.setShowMultiWindowTimeBar(true);
         } else {
             j0("No playable stream returned");
@@ -476,7 +467,6 @@ public final class PlaybackFragment extends Fragment
         }
         if (state.f12289d0 > 0) state.f12289d0 = 1;
         this.playerView.setPlaySpeed(state.f12271O);
-        this.playerView.selectQuality(state.f12268K);
         d0(state.f12269L);
         VideoModel video = state.video;
         this.playerView.setShowHideOwnerInfo(
@@ -501,6 +491,23 @@ public final class PlaybackFragment extends Fragment
             if (!TextUtils.isEmpty(audioUrl)) f9696I0.setAudioUrl(Uri.parse(audioUrl).getHost());
             f9696I0.start();
         }
+    }
+
+    private void showPlayingVideoQuality(PlayInfoModel info) {
+        List<VideoQuality> qualities = coordinator.f12265H;
+        qualities.clear();
+        if (info != null && info.getAccept_quality() != null) {
+            for (Integer code : info.getAccept_quality()) {
+                VideoQuality quality = code == null ? null : VideoQuality.fromCode(code);
+                if (quality != null && code > 32 && !qualities.contains(quality)) {
+                    qualities.add(quality);
+                }
+            }
+        }
+        VideoQuality actual = coordinator.playingVideoQuality;
+        if (actual != null && !qualities.contains(actual)) qualities.add(actual);
+        playerView.setQualities(qualities);
+        playerView.selectQuality(actual);
     }
 
     public void Z() {

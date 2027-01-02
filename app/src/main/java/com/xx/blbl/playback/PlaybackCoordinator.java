@@ -46,10 +46,11 @@ import java.util.NoSuchElementException;
 
 public final class PlaybackCoordinator {
     public int f12264G;
-    public final ArrayList f12265H = new ArrayList();
+    public final ArrayList<VideoQuality> f12265H = new ArrayList<>();
     public ArrayList f12266I = new ArrayList();
     public List<VideoCodecEnum> availableVideoCodecs = Collections.emptyList();
-    public VideoQuality f12268K;
+    public VideoQuality requestedVideoQuality = VideoQuality.Q1080P;
+    public VideoQuality playingVideoQuality;
     public AudioQuality f12269L;
     private VideoCodecEnum preferredVideoCodec = VideoCodecEnum.HEVC;
     public VideoCodecEnum requestedVideoCodec = VideoCodecEnum.HEVC;
@@ -82,7 +83,6 @@ public final class PlaybackCoordinator {
     public int f12294h0;
     public boolean f12295i0;
     public int f12296j0;
-    public VideoQuality f12297k0;
     public boolean f12298l0;
     public boolean f12299m0;
     public boolean f12300n0;
@@ -106,8 +106,6 @@ public final class PlaybackCoordinator {
     public final PlayerMetadataCallback liveDanmakuListener;
 
     public PlaybackCoordinator(PlaybackFragment uVar) {
-        VideoQuality videoQuality = VideoQuality.Q1080P;
-        this.f12268K = videoQuality;
         this.f12269L = AudioQuality.Q192K;
         this.f12270N = LiveQuality.HighDefinition;
         this.f12271O = 1.0f;
@@ -119,7 +117,6 @@ public final class PlaybackCoordinator {
         this.f12288c0 = this.f12269L;
         this.f12294h0 = 12;
         this.f12296j0 = 10;
-        this.f12297k0 = videoQuality;
         this.f12298l0 = true;
         this.f12300n0 = true;
         this.f12303q0 = "";
@@ -153,7 +150,8 @@ public final class PlaybackCoordinator {
         if (this.videoTracks != null) {
             ArrayList<DashMediaModel> selected = new ArrayList<>();
             for (DashMediaModel track : this.videoTracks) {
-                if (track != null && track.getId() == playInfoModel.getQuality())
+                if (track != null && track.getId() == playInfoModel.getQuality()
+                        && !playableVideoUrl(track).isEmpty())
                     selected.add(track);
             }
             if (!selected.isEmpty()) this.videoTracks = selected;
@@ -260,19 +258,14 @@ public final class PlaybackCoordinator {
                 this.requestedVideoCodec = videoCodecEnum;
             }
         }
-        int i4 = preferences.getInt("defaultResolution", 80);
-        for (VideoQuality videoQuality : VideoQuality.values()) {
-            if (videoQuality.getCode() == i4) {
-                this.f12268K = videoQuality;
-            }
-        }
+        VideoQuality defaultQuality = VideoQuality.fromCode(preferences.getInt("defaultResolution", 80));
+        if (defaultQuality != null) this.requestedVideoQuality = defaultQuality;
         int i7 = preferences.getInt("defaultAudioTrack", 30280);
         for (AudioQuality audioQuality : AudioQuality.values()) {
             if (audioQuality.getCode() == i7) {
                 this.f12269L = audioQuality;
             }
         }
-        this.f12297k0 = this.f12268K;
         this.f12305s0 = (dVar.displayWidth / 1920.0f) * preferences.getInt("subtitleTextSize", 45);
     }
 
@@ -356,7 +349,7 @@ public final class PlaybackCoordinator {
                 String bvid = videoModel2.getBvid();
                 Long lValueOf2 = Long.valueOf(videoModel2.getEpid());
                 Long lValueOf3 = Long.valueOf(videoModel2.getCid());
-                int code = this.f12297k0.getCode();
+                int code = this.requestedVideoQuality.getCode();
                 FnvalGenerator fnvalGenerator = FnvalGenerator.INSTANCE;
                 networkManagerF.getVideoPlayPgcInfo(
                         lValueOf,
@@ -364,8 +357,8 @@ public final class PlaybackCoordinator {
                         lValueOf2,
                         lValueOf3,
                         code,
-                        fnvalGenerator.getFnval(this.f12297k0),
-                        fnvalGenerator.getFourk(this.f12297k0),
+                        fnvalGenerator.getFnval(this.requestedVideoQuality),
+                        fnvalGenerator.getFourk(this.requestedVideoQuality),
                         new PlaybackDetailsCallback(this, 1));
             }
         }
@@ -436,10 +429,10 @@ public final class PlaybackCoordinator {
                         }
                     }
                 };
-        int quality = f12297k0.getCode();
+        int quality = requestedVideoQuality.getCode();
         FnvalGenerator generator = FnvalGenerator.INSTANCE;
-        int fnval = generator.getFnval(f12297k0);
-        int fourk = generator.getFourk(f12297k0);
+        int fnval = generator.getFnval(requestedVideoQuality);
+        int fourk = generator.getFourk(requestedVideoQuality);
         if (legacy)
             network().getVideoPlayInfo(aid, video.getBvid(), cid, quality, fnval, fourk, callback);
         else
@@ -450,9 +443,10 @@ public final class PlaybackCoordinator {
 
     public String selectedVideoUrl() {
         playingVideoCodec = null;
+        playingVideoQuality = null;
         if (videoTracks == null || videoTracks.isEmpty()) return "";
         String url;
-        if (f12268K == VideoQuality.Dolby) {
+        if (requestedVideoQuality == VideoQuality.Dolby) {
             url = selectVideoUrl(VideoCodecEnum.HEVCDolbyVision);
             if (!url.isEmpty()) return url;
             url = selectVideoUrl(VideoCodecEnum.HVC1);
@@ -475,6 +469,7 @@ public final class PlaybackCoordinator {
             String url = playableVideoUrl(track);
             if (!url.isEmpty()) {
                 playingVideoCodec = codec;
+                playingVideoQuality = VideoQuality.fromCode(track.getId());
                 return url;
             }
         }

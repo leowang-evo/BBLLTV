@@ -31,6 +31,13 @@ public enum VideoQuality {
         return $ENTRIES;
     }
 
+    public static VideoQuality fromCode(int code) {
+        for (VideoQuality quality : values()) {
+            if (quality.code == code) return quality;
+        }
+        return null;
+    }
+
     public final int getCode() {
         return this.code;
     }
