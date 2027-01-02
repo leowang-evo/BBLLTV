@@ -12,6 +12,7 @@ import com.xx.blbl.model.SettingModel;
 import com.xx.blbl.network.NetworkManager;
 import com.xx.blbl.platform.CacheMaintenance;
 import com.xx.blbl.state.AppState;
+import com.xx.blbl.state.InterfaceScale;
 import com.xx.blbl.ui.adapter.DividerDecoration;
 import com.xx.blbl.ui.adapter.ScreenContentAdapter;
 import com.xx.blbl.ui.screen.BaseScreenFragment;
@@ -24,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class SettingsFragment extends BaseScreenFragment implements View.OnClickListener {
+    static final int INTERFACE_SCALE_ROW = 7;
+
     public LinearLayoutCompat f9543I0;
     public LinearLayoutCompat J0;
     public LinearLayoutCompat f9544K0;
@@ -156,7 +159,9 @@ public final class SettingsFragment extends BaseScreenFragment implements View.O
                         settingModel4,
                         settingModel5,
                         settingModel6,
-                        new SettingModel(strN8, "开"));
+                        new SettingModel(strN8, "开"),
+                        new SettingModel(stringResource(R.string.interface_scale),
+                                InterfaceScale.STANDARD.label()));
         String strN9 = stringResource(R.string.default_video_quality);
         kotlin.jvm.internal.Intrinsics.checkNotNullExpressionValue(strN9, "getString(...)");
         SettingModel settingModel7 = new SettingModel(strN9, "1080P");

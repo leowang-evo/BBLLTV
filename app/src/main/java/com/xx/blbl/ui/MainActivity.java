@@ -29,8 +29,11 @@ import com.xx.blbl.network.response.BaseResponse;
 import com.xx.blbl.network.response.FavoriteFoldersWrapper;
 import com.xx.blbl.platform.CacheMaintenance;
 import com.xx.blbl.state.AppState;
+import com.xx.blbl.state.InterfaceScale;
 import com.xx.blbl.ui.dialog.AccountDialog;
+import com.xx.blbl.ui.playback.PlaybackFragment;
 import com.xx.blbl.ui.screen.ScreenEvents;
+import com.xx.blbl.ui.view.InterfaceScaleLayout;
 import com.xx.blbl.ui.view.TabBarView;
 
 import kotlin.Lazy;
@@ -55,6 +58,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
     public int selectedTab;
     public long lastBackPressAt;
     private boolean accountRefreshing, accountOpenPending;
+    private InterfaceScaleLayout interfaceLayout;
     public final Lazy<NetworkManager> f9471X = LazyKt.lazy(AppController::network);
     public final Lazy<AppState> f9472Y = LazyKt.lazy(AppController::state);
     public final WeakReference<MainActivity> f9474a0 = new WeakReference<>(this);
@@ -78,6 +82,17 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
 
     private SharedPreferences preferences() {
         return getSharedPreferences("BLBL", 0);
+    }
+
+    public void setInterfaceScale(InterfaceScale scale) {
+        scale.save(this);
+        updateInterfaceScale();
+    }
+
+    private void updateInterfaceScale() {
+        Fragment current = fragments().findFragmentById(R.id.container);
+        interfaceLayout.setInterfaceScale(current instanceof PlaybackFragment
+                ? InterfaceScale.STANDARD : InterfaceScale.read(this));
     }
 
     private int theme() {
@@ -113,6 +128,8 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         }
         super.onCreate(state);
         setContentView(R.layout.activity_main);
+        interfaceLayout = findViewById(R.id.interface_scale_root);
+        updateInterfaceScale();
         this.tabBar = findViewById(R.id.myTabView);
         this.divider = findViewById(R.id.divide);
         ((AppCompatImageView) findViewById(R.id.mainBackgroundImage))
@@ -144,6 +161,7 @@ public final class MainActivity extends FragmentActivity implements ScreenEvents
         fragments()
                 .addOnBackStackChangedListener(
                         () -> {
+                            updateInterfaceScale();
                             if (fragments().getBackStackEntryCount() == 0) {
                                 FragmentTransaction transaction = fragments().beginTransaction();
                                 transaction.show(this.tabScreens.get(this.selectedTab)).commit();

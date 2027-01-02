@@ -5,6 +5,7 @@ import android.view.View;
 import com.xx.blbl.R;
 import com.xx.blbl.model.StartPageEnum;
 import com.xx.blbl.model.dm.DmScreenArea;
+import com.xx.blbl.state.InterfaceScale;
 import com.xx.blbl.ui.MainActivity;
 import com.xx.blbl.ui.adapter.ItemClickCallback;
 
@@ -105,6 +106,24 @@ public final class PreferenceRowHandler implements ItemClickCallback {
                             kVar6.setTitle(R.string.fullscreen_app_tip);
                             kVar6.setItems(strArr2, new PreferenceChoiceHandler(kVar, strArr2, 4));
                             kVar6.show();
+                            break;
+                        case SettingsFragment.INTERFACE_SCALE_ROW:
+                            InterfaceScale[] scales = InterfaceScale.values();
+                            String[] labels = new String[scales.length];
+                            for (int index = 0; index < scales.length; index++) {
+                                labels[index] = scales[index].label();
+                            }
+                            new TvSettingsDialog.Builder(view.getContext(), view)
+                                    .setTitle(R.string.interface_scale)
+                                    .setItems(labels, (dialog, index) -> {
+                                        MainActivity activity = kVar.hostActivity();
+                                        if (activity == null) return;
+                                        InterfaceScale scale = scales[index];
+                                        activity.setInterfaceScale(scale);
+                                        SettingsFragment.j0(kVar, 0, SettingsFragment.INTERFACE_SCALE_ROW,
+                                                scale.label());
+                                    })
+                                    .show();
                             break;
                     }
                 }

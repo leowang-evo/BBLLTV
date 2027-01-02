@@ -15,6 +15,7 @@ import com.xx.blbl.model.player.VideoCodecEnum;
 import com.xx.blbl.model.video.quality.AudioQuality;
 import com.xx.blbl.model.video.quality.VideoQuality;
 import com.xx.blbl.platform.CacheMaintenance;
+import com.xx.blbl.state.InterfaceScale;
 
 import java.util.List;
 import java.util.Locale;
@@ -66,6 +67,8 @@ final class SettingsSnapshot {
                 view.getResources().getStringArray(R.array.themes),
                 prefs.getInt("theme", 1));
         set(page.f9549R0, 6, bool(prefs.getBoolean("fullscreenEnable", true)));
+        set(page.f9549R0, SettingsFragment.INTERFACE_SCALE_ROW,
+                InterfaceScale.read(view.getContext()).label());
         VideoQuality defaultQuality = VideoQuality.fromCode(prefs.getInt("defaultResolution", 80));
         if (defaultQuality != null) set(page.f9550S0, 0, defaultQuality.getShowName());
         for (AudioQuality item : AudioQuality.values())

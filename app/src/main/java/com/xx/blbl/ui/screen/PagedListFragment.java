@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.xx.blbl.R;
+import com.xx.blbl.state.InterfaceScale;
 import com.xx.blbl.ui.adapter.PagedListAdapter;
 import com.xx.blbl.ui.view.WrapContentGirdLayoutManager;
 
@@ -80,6 +81,15 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
         }
         if (this.recyclerView != null) {
             this.recyclerView.setLayoutManager(this.listLayout);
+            if (this.listLayout instanceof GridLayoutManager) {
+                GridLayoutManager grid = (GridLayoutManager) this.listLayout;
+                int standardColumns = spanCount();
+                this.recyclerView.addOnLayoutChangeListener(
+                        (list, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                            int columns = InterfaceScale.read(list.getContext()).gridColumns(standardColumns);
+                            if (grid.getSpanCount() != columns) grid.setSpanCount(columns);
+                        });
+            }
             if (this instanceof com.xx.blbl.ui.home.RecommendedVideosFragment
                     || this instanceof com.xx.blbl.ui.home.PopularVideosFragment) {
                 this.recyclerView.setItemAnimator(null);
@@ -112,7 +122,8 @@ public abstract class PagedListFragment<MODEL> extends BaseScreenFragment {
     }
 
     public LinearLayoutManager createLayoutManager() {
-        return new WrapContentGirdLayoutManager(requireContext(), spanCount());
+        return new WrapContentGirdLayoutManager(
+                requireContext(), InterfaceScale.read(requireContext()).gridColumns(spanCount()));
     }
 
     public final void refresh() {
